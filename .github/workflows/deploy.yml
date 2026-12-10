@@ -23,6 +23,31 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Validate deployment configuration
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          FIRST_SUPERUSER_PASSWORD: ${{ secrets.FIRST_SUPERUSER_PASSWORD }}
+          FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
+          FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
+          PROJECT_NAME: ${{ vars.PROJECT_NAME }}
+          FIRST_SUPERUSER: ${{ vars.FIRST_SUPERUSER }}
+        run: |
+          missing=0
+          require_value() {
+            if [[ -z "$2" ]]; then
+              echo "::error title=Missing deployment configuration::$1 is not configured in GitHub Actions."
+              missing=1
+            fi
+          }
+          require_value "Secret DATABASE_URL" "$DATABASE_URL"
+          require_value "Secret SECRET_KEY" "$SECRET_KEY"
+          require_value "Secret FIRST_SUPERUSER_PASSWORD" "$FIRST_SUPERUSER_PASSWORD"
+          require_value "Secret FASTAPI_CLOUD_TOKEN" "$FASTAPI_CLOUD_TOKEN"
+          require_value "Secret FASTAPI_CLOUD_APP_ID" "$FASTAPI_CLOUD_APP_ID"
+          require_value "Variable PROJECT_NAME" "$PROJECT_NAME"
+          require_value "Variable FIRST_SUPERUSER" "$FIRST_SUPERUSER"
+          exit "$missing"
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2.2.0
         with:
